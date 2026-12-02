@@ -44,6 +44,9 @@ public class Main {
 
             } else if (argumento.equalsIgnoreCase("-fdficherosjson")) {
                 fabricaFuenteDatos = FabricaFuenteDatos.FICHEROS_JSON;
+
+            } else if (argumento.equalsIgnoreCase("-fdmysql")) {
+                fabricaFuenteDatos = FabricaFuenteDatos.MYSQL;
             }
         }
 

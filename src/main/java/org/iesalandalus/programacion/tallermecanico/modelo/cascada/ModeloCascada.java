@@ -26,10 +26,23 @@ public class ModeloCascada implements Modelo {
 
     @Override
     public void comenzar() {
-        clientes.comenzar();
-        vehiculos.comenzar();
-        trabajos.comenzar();
-        System.out.println("Modelo comenzado.");
+
+        try {
+            clientes.comenzar();
+            vehiculos.comenzar();
+            trabajos.comenzar();
+
+            System.out.println("Modelo comenzado.");
+
+        } catch (RuntimeException e) {
+
+            // Cerramos las conexiones que se hayan podido establecer.
+            trabajos.terminar();
+            vehiculos.terminar();
+            clientes.terminar();
+
+            throw e;
+        }
     }
 
     @Override
@@ -102,19 +115,33 @@ public class ModeloCascada implements Modelo {
 
     @Override
     public void borrar(Cliente cliente) throws TallerMecanicoExcepcion {
+
+        // Comprobamos si el cliente tiene trabajos asociados.
         List<Trabajo> trabajosCliente = trabajos.get(cliente);
-        for (Trabajo trabajo : trabajosCliente) {
-            trabajos.borrar(trabajo);
+
+        if (!trabajosCliente.isEmpty()) {
+            throw new TallerMecanicoExcepcion(
+                    "No se puede borrar el cliente porque tiene trabajos asociados."
+            );
         }
+
+        // Si no tiene trabajos, podemos eliminarlo.
         clientes.borrar(cliente);
     }
 
     @Override
     public void borrar(Vehiculo vehiculo) throws TallerMecanicoExcepcion {
+
+        // Comprobamos si el vehículo tiene trabajos asociados.
         List<Trabajo> trabajosVehiculo = trabajos.get(vehiculo);
-        for (Trabajo trabajo : trabajosVehiculo) {
-            trabajos.borrar(trabajo);
+
+        if (!trabajosVehiculo.isEmpty()) {
+            throw new TallerMecanicoExcepcion(
+                    "No se puede borrar el vehículo porque tiene trabajos asociados."
+            );
         }
+
+        // Si no tiene trabajos, podemos eliminarlo.
         vehiculos.borrar(vehiculo);
     }
 
